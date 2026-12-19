@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="mitame.css">
+    <title>いけ、モルペコ！</title>
+</head>
+<body>
+    <div id="home">
+        <div class="top">
+            <div class="title">もるもる</div>
+            <div class="items">所持：なし</div>
+        </div>
+        <div class="card">
+            <div class="face"></div>
+            <div class="band">
+                <div class="text">回して、止めて、従う</div>
+                <div class="sub">止めた結果に文句は言えない</div>
+            </div>
+        </div>
+        <div class="panel">
+            <button class="main">回す</button>
+            <div class="count"></div>
+            <button class="sub">終了</button>
+        </div>
+        <div class="log"></div>
+    </div>
+
+    <script>
+        (function() {
+            let ts = new Date().getTime();
+            let fs = ['data', 'nakami'];
+            for(let f of fs){
+                let script = document.createElement('script');
+                script.src = `${f}.js?v=${ts}`;
+                script.async = false;
+                document.head.appendChild(script);
+            }
+            let link = document.createElement('link');
+            link.rel = "stylesheet";
+            link.href = `mitame.css?v=${ts}`;
+            document.head.appendChild(link);
+        })();
+    </script>
+</body>
+</html>

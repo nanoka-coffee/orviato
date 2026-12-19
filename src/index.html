@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!-- 即src/index.htmlに転送 -->
+    <div id="万が一">
+        <dialog style="width: 90%;" open>
+            <p>万が一このページが表示されてしまった場合は、下のボタンを押してsrc/index.htmlに移動してください。</p>
+            <button onclick="window.location.href='../index.html'" style="width: 100%; height: 100px;">転送</button>
+        </dialog>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            window.location.href = '../index.html';
+        });
+    </script>
+</body>
+</html>
