@@ -102,6 +102,7 @@ div#home {
         }
         & .count {
             min-width: 64px;
+            white-space: nowrap;
             text-align: center;
             font-size: 22px;
             font-weight: 900;

@@ -21,7 +21,11 @@ let homeC = {
     items: [],
     turn: 0,
     gain: "",
-    img: ""
+    img: "",
+    sumAct: 0,
+    sumEdge: 0,
+    clear: 0,
+    secLeft: 0
 };
 let homeF = {};
 
@@ -131,6 +135,7 @@ homeF.resolve = () => {
     if(card.kind == "judge"){
         if(homeF.has(card.item)){
             homeF.lose(card.item);
+            if(card.clear == 1) homeC.clear = 1;
             homeF.show(card, card.yes, `『${card.item}』を消費した`);
             homeF.log(`${homeC.turn}回目：審判 → ${card.yes}`);
             homeF.begin(card.yesNum, card.yesHow);
@@ -158,11 +163,11 @@ homeF.resolve = () => {
         if(card.kind == "gain") homeC.gain = card.item;
         homeF.show(card, card.text, card.sub);
         homeF.log(`${homeC.turn}回目：${card.text}`);
-        homeF.begin(card.num, card.how);
+        homeF.begin(card.num, card.how, card.btn);
     }
 };
 
-homeF.begin = (num, how) => {
+homeF.begin = (num, how, btn) => {
     homeC.mode = "do";
     homeC.left = num;
     if(homeC.left == null) homeC.left = 1;
@@ -170,9 +175,15 @@ homeF.begin = (num, how) => {
     if(homeC.how == null) homeC.how = "done";
     homeC.Ds["main"].disabled = false;
     if(homeC.how == "wait"){
-        homeC.Ds["main"].textContent = "待て";
+        if(btn == null) btn = "待て";
+        homeC.Ds["main"].textContent = btn;
         homeC.Ds["main"].disabled = true;
         homeC.waitTimer = setInterval(homeF.waitTick, 1000);
+    }
+    else if(homeC.how == "limit"){
+        homeC.Ds["main"].textContent = "終わった";
+        homeC.secLeft = homeC.now.sec;
+        homeC.waitTimer = setInterval(homeF.limitTick, 1000);
     }
     else if(homeC.how == "tap") homeC.Ds["main"].textContent = "寸止めた";
     else homeC.Ds["main"].textContent = "終わった";
@@ -180,7 +191,8 @@ homeF.begin = (num, how) => {
 };
 
 homeF.countShow = () => {
-    if(homeC.how == "wait") homeC.Ds["count"].textContent = `あと${homeC.left}秒`;
+    if(homeC.how == "limit") homeC.Ds["count"].textContent = `${homeC.left}回・あと${homeC.secLeft}秒`;
+    else if(homeC.how == "wait") homeC.Ds["count"].textContent = `あと${homeC.left}秒`;
     else if(homeC.how == "tap") homeC.Ds["count"].textContent = `あと${homeC.left}`;
     else if(homeC.left > 0) homeC.Ds["count"].textContent = `${homeC.left}回`;
     else homeC.Ds["count"].textContent = "";
@@ -188,11 +200,14 @@ homeF.countShow = () => {
 
 homeF.count = () => {
     if(homeC.how == "wait") return;
-    if(homeC.how == "done"){
+    if(homeC.how == "done" || homeC.how == "limit"){
         homeF.finish();
         return;
     }
-    if(homeC.left > 0) homeC.left--;
+    if(homeC.left > 0){
+        homeC.left--;
+        homeC.sumEdge++;
+    }
     homeF.countShow();
     if(homeC.left == 0) homeF.finish();
 };
@@ -207,7 +222,24 @@ homeF.waitTick = () => {
     }
 };
 
+homeF.limitTick = () => {
+    homeC.secLeft--;
+    homeF.countShow();
+    if(homeC.secLeft <= 0){
+        clearInterval(homeC.waitTimer);
+        homeF.show(homeC.now, "間に合わなかった", "罰として寸止め1回");
+        homeF.log("時間切れ。寸止め1回追加");
+        homeF.begin(1, "tap");
+    }
+};
+
 homeF.finish = () => {
+    clearInterval(homeC.waitTimer);
+    if(homeC.how == "done" || homeC.how == "limit") homeC.sumAct += homeC.left;
+    if(homeC.clear == 1){
+        homeF.result("射精許可", "よく耐えたね");
+        return;
+    }
     if(homeC.gain != ""){
         if(homeF.has(homeC.gain)) homeF.log(`『${homeC.gain}』はもう持ってる`);
         else{
@@ -224,21 +256,32 @@ homeF.finish = () => {
     homeC.Ds["count"].textContent = "";
 };
 
-homeF.end = () => {
+homeF.result = (title, word) => {
     clearInterval(homeC.timer);
     clearInterval(homeC.waitTimer);
-    homeC.Ds["main"].disabled = false;
     homeC.mode = "done";
+    homeC.Ds["main"].disabled = false;
     homeC.Ds["main"].textContent = "最初から";
     homeC.Ds["count"].textContent = "";
-    homeC.Ds["sub"].textContent = "終了。おつかれさま";
-    homeF.log("終了した");
+    let sum = `回転${homeC.turn}回・シコシコ${homeC.sumAct}回・寸止め${homeC.sumEdge}回`;
+    let card = homeC.now;
+    if(card == null) card = { hue: 330, img: "" };
+    homeF.show(card, title, `${word}　${sum}`);
+    homeF.log(`リザルト：${title}（${sum}）`);
+};
+
+homeF.end = () => {
+    if(homeC.mode == "done") return;
+    homeF.result("もう出た", "許可前に出た。負け");
 };
 homeC.Ds["end"].addEventListener("click", homeF.end);
 
 homeF.reset = () => {
     homeC.items = [];
     homeC.turn = 0;
+    homeC.sumAct = 0;
+    homeC.sumEdge = 0;
+    homeC.clear = 0;
     homeC.Ds["logD"].innerHTML = "";
     homeF.deckMake();
     homeF.itemsShow();
