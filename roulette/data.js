@@ -1,6 +1,24 @@
+// 背景画像の置き場。assets/images/nobuts の中身と揃えること。
+// 増やしたらここにファイル名を足す。止めたときにランダムで1枚選ばれる。
+let imgs = [
+    "kktt_サクラコ.jpg", "kktt_マリー.jpg", "who_でか.JPG",
+    "who_スポーツ見.jpg", "who_ピンクボブ.jpg", "who_ラバー5.jpg",
+    "who_取調enギャル.JPG", "who_対面.JPG", "who_強調.jpg",
+    "who_白兎.jpg", "who_真夏の昼_乗.jpg", "who_真夏の昼_見.jpg",
+    "who_羽手.JPG", "who_見つめ手.JPG", "who_酷言葉.JPG",
+    "who_金インテーク.JPG", "who_金嬢手.JPG", "who_金髪近.JPG",
+    "who_黒ピンク_寸.jpg", "who_黒ピンク_音.JPG", "いう_添い寝.JPG",
+    "だめがみ_貢.JPG", "みあ_可愛.JPG", "エイミ_チラ.JPG",
+    "エルル_貢.JPG", "カレン_未.JPG", "キャロル_縦.JPG",
+    "ココロ_申告.jpg", "ジョー_ながら.jpg", "ジョーイ_足.JPG",
+    "ノゾミ_座.JPG", "ヒナタ_挟.JPG", "ファム_絞.jpg",
+    "マナミ_挟.JPG", "ミカ_命令.JPG", "ミク_先.jpg",
+    "ミク_舌.jpg", "メイ_元気出して.JPG", "ライザ_でん.JPG",
+    "夜見レナ_ひどい.JPG",
+];
+
 // カード置き場。ここだけ触れば増やせる。
-// img に "assets/xxx.jpg" と書けば背景画像になる（成人キャラの画像だけ置くこと）。
-// assets の中身は .gitignore で公開されない。自分の端末に置いて遊ぶ用。
+// カードの img にパスを書けばその画像が固定になる。空なら imgs からランダム。
 // w は山札に入る枚数。大きいほど出やすい。
 // kind は act（回数）/ edge（寸止め）/ gain（終わると item 獲得）/
 // judge（item があれば yes、なければ no）/ lose（item を失う）/ wait（秒数待つ）。

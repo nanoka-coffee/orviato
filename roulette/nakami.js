@@ -20,7 +20,8 @@ let homeC = {
     how: "done",
     items: [],
     turn: 0,
-    gain: ""
+    gain: "",
+    img: ""
 };
 let homeF = {};
 
@@ -28,6 +29,15 @@ let homeF = {};
 homeF.load = () => {
     homeF.deckMake();
     homeF.itemsShow();
+    homeF.imgPick();
+    homeF.show({ hue: 330, img: "" }, "回して、止めて、従う", "止めた結果に文句は言えない");
+};
+
+homeF.imgPick = () => {
+    if(imgs.length == 0) return;
+    let name = homeC.img;
+    while(name == homeC.img && imgs.length > 1) name = imgs[Math.floor(Math.random() * imgs.length)];
+    homeC.img = name;
 };
 
 homeF.deckMake = () => {
@@ -56,8 +66,14 @@ homeF.next = () => {
 homeF.show = (card, text, sub) => {
     let hue = card.hue;
     if(hue == null) hue = 330;
-    homeC.Ds["face"].style.background = `linear-gradient(160deg, hsl(${hue}, 85%, 72%), hsl(${hue + 40}, 85%, 45%))`;
-    if(card.img != null && card.img != "") homeC.Ds["face"].style.backgroundImage = `url(${card.img})`;
+    let grad = `linear-gradient(160deg, hsl(${hue}, 85%, 72%), hsl(${hue + 40}, 85%, 45%))`;
+    let img = card.img;
+    if(img == null || img == ""){
+        if(homeC.img != "") img = "../assets/images/nobuts/" + encodeURIComponent(homeC.img);
+        else img = "";
+    }
+    if(img != "") homeC.Ds["face"].style.backgroundImage = `url("${img}"), ${grad}`;
+    else homeC.Ds["face"].style.backgroundImage = grad;
     homeC.Ds["text"].textContent = text;
     homeC.Ds["sub"].textContent = sub;
 };
@@ -111,6 +127,7 @@ homeF.stop = () => {
 homeF.resolve = () => {
     let card = homeC.now;
     homeC.gain = "";
+    homeF.imgPick();
     if(card.kind == "judge"){
         if(homeF.has(card.item)){
             homeF.lose(card.item);
@@ -139,6 +156,7 @@ homeF.resolve = () => {
     }
     else{
         if(card.kind == "gain") homeC.gain = card.item;
+        homeF.show(card, card.text, card.sub);
         homeF.log(`${homeC.turn}回目：${card.text}`);
         homeF.begin(card.num, card.how);
     }
@@ -224,6 +242,7 @@ homeF.reset = () => {
     homeC.Ds["logD"].innerHTML = "";
     homeF.deckMake();
     homeF.itemsShow();
+    homeF.imgPick();
     homeF.show({ hue: 330, img: "" }, "回して、止めて、従う", "止めた結果に文句は言えない");
     homeC.mode = "ready";
     homeC.Ds["main"].textContent = "回す";
