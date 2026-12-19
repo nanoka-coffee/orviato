@@ -1976,3 +1976,38 @@ document.addEventListener('keydown', async function(e){
     secratesP(key);
 })
 //#endregion
+
+//#region ホーム画面にインストール？させるやつらしい。ネットからの拾い物
+let installEv = null
+let homeEl = document.getElementById('fHome')
+let homeBtn = document.getElementById('homeBtn')
+
+window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault()
+    installEv = e
+    if(homeEl) homeEl.hidden = false
+})
+window.addEventListener('appinstalled',() => {
+    installEv = null
+    if(homeEl) homeEl.hidden = true
+})
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone==true){
+    if(homeEl) homeEl.hidden = true
+}
+
+if(homeBtn) homeBtn.addEventListener('click',async()=>{
+    if(!installEv) return
+    let ev = installEv
+    installEv = null
+    ev.prompt()
+    try{
+        await ev.userChoice
+    }
+    catch(e){}
+})
+
+// if(PROD&&'serviceWorker' in navigator){
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(() => {})
+}
+//#endregion
